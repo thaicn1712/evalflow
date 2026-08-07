@@ -1,0 +1,24 @@
+[package]
+name = "evalflow"
+version = "0.1.0"
+edition = "2024"
+description = "DeepEval-style graded-score test suites for LLM output, in Rust"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/thaicn1712/evalflow"
+keywords = ["llm", "eval", "testing", "benchmark", "ai"]
+categories = ["development-tools::testing", "asynchronous"]
+
+[lib]
+path = "evalflow/eval.rs"
+
+[dependencies]
+async-trait = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+criterion = { version = "0.8", features = ["async_tokio"] }
+
+[[bench]]
+name = "overhead"
+harness = false
