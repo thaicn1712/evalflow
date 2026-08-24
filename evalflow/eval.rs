@@ -9,6 +9,7 @@ pub mod metrics;
 /// in (`context`, for RAG-style faithfulness checks).
 #[derive(Debug, Clone, Default)]
 pub struct TestCase {
+    pub id: Option<String>,
     pub input: String,
     pub actual_output: String,
     pub expected_output: Option<String>,
@@ -18,11 +19,19 @@ pub struct TestCase {
 impl TestCase {
     pub fn new(input: impl Into<String>, actual_output: impl Into<String>) -> Self {
         Self {
+            id: None,
             input: input.into(),
             actual_output: actual_output.into(),
             expected_output: None,
             context: Vec::new(),
         }
+    }
+
+    /// A stable identifier for this case, for interop with formats (e.g. EvalPort's
+    /// `ResultSet`) that key results by test case id rather than position.
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.id = Some(id.into());
+        self
     }
 
     pub fn expected(mut self, expected_output: impl Into<String>) -> Self {
@@ -118,7 +127,7 @@ impl TestSuite {
     pub async fn run(&self) -> EvalReport {
         let mut case_reports = Vec::with_capacity(self.cases.len());
 
-        for case in &self.cases {
+        for (i, case) in self.cases.iter().enumerate() {
             let mut results: Vec<MetricResult> =
                 self.metrics.iter().map(|m| m.evaluate(case)).collect();
             for m in &self.async_metrics {
@@ -126,6 +135,7 @@ impl TestSuite {
             }
             let passed = results.iter().all(|r| r.passed);
             case_reports.push(CaseReport {
+                id: case.id.clone().unwrap_or_else(|| format!("case-{i}")),
                 input: case.input.clone(),
                 metric_results: results,
                 passed,
@@ -164,6 +174,7 @@ impl TestSuite {
 /// One [`TestCase`]'s scores across every metric it was run against.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CaseReport {
+    pub id: String,
     pub input: String,
     pub metric_results: Vec<MetricResult>,
     pub passed: bool,
