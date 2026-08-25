@@ -127,7 +127,7 @@ impl TestSuite {
     pub async fn run(&self) -> EvalReport {
         let mut case_reports = Vec::with_capacity(self.cases.len());
 
-        for (i, case) in self.cases.iter().enumerate() {
+        for (index, case) in self.cases.iter().enumerate() {
             let mut results: Vec<MetricResult> =
                 self.metrics.iter().map(|m| m.evaluate(case)).collect();
             for m in &self.async_metrics {
@@ -135,7 +135,7 @@ impl TestSuite {
             }
             let passed = results.iter().all(|r| r.passed);
             case_reports.push(CaseReport {
-                id: case.id.clone().unwrap_or_else(|| format!("case-{i}")),
+                id: case.id.clone().unwrap_or_else(|| format!("case-{index}")),
                 input: case.input.clone(),
                 metric_results: results,
                 passed,
@@ -174,6 +174,8 @@ impl TestSuite {
 /// One [`TestCase`]'s scores across every metric it was run against.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CaseReport {
+    /// The originating [`TestCase`]'s id, or a positional fallback (`case-{i}`)
+    /// if it didn't set one.
     pub id: String,
     pub input: String,
     pub metric_results: Vec<MetricResult>,
