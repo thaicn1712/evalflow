@@ -2,6 +2,38 @@ use evalflow::metrics::{Contains, CustomAsyncMetric, ExactMatch, F1Score};
 use evalflow::{MetricResult, TestCase, TestSuite};
 
 #[tokio::test]
+async fn case_report_uses_the_id_the_test_case_was_given() {
+    let suite = TestSuite::new()
+        .case(
+            TestCase::new("q", "Paris")
+                .id("capital-fr")
+                .expected("Paris"),
+        )
+        .metric(ExactMatch);
+
+    let report = suite.run().await;
+    assert_eq!(report.cases[0].id, "capital-fr");
+}
+
+#[tokio::test]
+async fn case_report_falls_back_to_a_positional_id_when_unset() {
+    let suite = TestSuite::new()
+        .case(TestCase::new("q1", "Paris").expected("Paris"))
+        .case(
+            TestCase::new("q2", "Paris")
+                .id("capital-fr")
+                .expected("Paris"),
+        )
+        .case(TestCase::new("q3", "Paris").expected("Paris"))
+        .metric(ExactMatch);
+
+    let report = suite.run().await;
+    assert_eq!(report.cases[0].id, "case-0");
+    assert_eq!(report.cases[1].id, "capital-fr");
+    assert_eq!(report.cases[2].id, "case-2");
+}
+
+#[tokio::test]
 async fn exact_match_scores_one_only_on_exact_equality() {
     let suite = TestSuite::new()
         .case(TestCase::new("q", "Paris").expected("Paris"))

@@ -20,7 +20,7 @@ use evalflow::{TestCase, TestSuite};
 use evalflow::metrics::{F1Score, ExactMatch};
 
 let suite = TestSuite::new()
-    .case(TestCase::new("capital of France?", "Paris").expected("Paris"))
+    .case(TestCase::new("capital of France?", "Paris").id("capital-fr").expected("Paris"))
     .case(TestCase::new("capital of Japan?", "I think it's Tokyo").expected("Tokyo"))
     .metric(ExactMatch)
     .metric(F1Score::default());
@@ -31,6 +31,8 @@ for (metric, avg) in &report.average_scores {
     println!("{metric}: {avg:.2} avg");
 }
 ```
+
+`TestCase::id` is optional — set it when you need a stable identifier to key results by (e.g. for interop with formats like [EvalPort](https://github.com/adhabnr-ux/evalport)'s `ResultSet`, which requires one). `CaseReport::id` in the report always carries a value: the id you gave the case, or a positional fallback (`case-0`, `case-1`, ...) if you didn't set one.
 
 ## Metrics
 

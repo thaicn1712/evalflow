@@ -54,8 +54,8 @@ async fn main() {
     }
     println!();
 
-    for (i, case) in report.cases.iter().enumerate() {
-        println!("case {i}: {} — passed: {}", case.input, case.passed);
+    for case in &report.cases {
+        println!("case {}: {} — passed: {}", case.id, case.input, case.passed);
         for r in &case.metric_results {
             let reason = r.reason.as_deref().unwrap_or("");
             println!(
