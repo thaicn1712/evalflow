@@ -4,7 +4,11 @@ use evalflow::{MetricResult, TestCase, TestSuite};
 #[tokio::test]
 async fn case_report_uses_the_id_the_test_case_was_given() {
     let suite = TestSuite::new()
-        .case(TestCase::new("q", "Paris").id("capital-fr").expected("Paris"))
+        .case(
+            TestCase::new("q", "Paris")
+                .id("capital-fr")
+                .expected("Paris"),
+        )
         .metric(ExactMatch);
 
     let report = suite.run().await;
@@ -15,7 +19,11 @@ async fn case_report_uses_the_id_the_test_case_was_given() {
 async fn case_report_falls_back_to_a_positional_id_when_unset() {
     let suite = TestSuite::new()
         .case(TestCase::new("q1", "Paris").expected("Paris"))
-        .case(TestCase::new("q2", "Paris").id("capital-fr").expected("Paris"))
+        .case(
+            TestCase::new("q2", "Paris")
+                .id("capital-fr")
+                .expected("Paris"),
+        )
         .case(TestCase::new("q3", "Paris").expected("Paris"))
         .metric(ExactMatch);
 
